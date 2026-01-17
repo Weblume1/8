@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moon Peak Coffeehouse | Provo, UT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'moon-night': '#1a1b26',
+                        'deep-space': '#0f0f13',
+                        'starlight': '#fdf6e3',
+                        'thrift-paper': '#eaddcf',
+                        'coffee-stain': '#8b5e3c',
+                        'utah-rust': '#c17c5c',
+                    },
+                    fontFamily: {
+                        'hand': ['Amatic SC', 'cursive'],
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'twinkle': 'twinkle 5s ease-in-out infinite',
+                        'lunar-pulse': 'lunar-pulse 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } },
+                        twinkle: { '0%, 100%': { opacity: '0.3' }, '50%': { opacity: '1' } },
+                        'lunar-pulse': { '0%, 100%': { boxShadow: '0 0 20px rgba(253, 246, 227, 0.2)' }, '50%': { boxShadow: '0 0 50px rgba(253, 246, 227, 0.4)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0f0f13; color: #eaddcf; overflow-x: hidden; }
+        
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat; background-size: 200px 200px; opacity: 0.3; animation: twinkle 5s infinite;
+        }
+
+        .texture-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.05; z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 1s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        .moon-logo-container { width: 180px; height: 180px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(253, 246, 227, 0.2); margin: 0 auto; display: flex; align-items: center; justify-content: center; background: #000; }
+        .moon-logo-container img { width: 105%; height: 105%; object-fit: cover; }
+
+        .polaroid { background: #fff; padding: 10px 10px 30px 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: all 0.3s ease; }
+        .polaroid:hover { transform: rotate(0deg) scale(1.05); z-index: 10; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+
+        .menu-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px dashed rgba(255,255,255,0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .menu-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: #c17c5c;
+            background: rgba(193, 124, 92, 0.05);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .photo-frame { position: relative; overflow: hidden; border: 1px solid rgba(253, 246, 227, 0.1); border-radius: 4px; transition: all 0.5s ease; }
+        .photo-frame img { transition: transform 0.7s ease; }
+        .photo-frame:hover img { transform: scale(1.05); }
+
+        .page-content { display: none; }
+        .page-active { display: block; animation: fadeIn 0.8s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-utah-rust selection:text-white">
+
+    <div class="stars"></div>
+    <div class="texture-overlay"></div>
+
+    <nav class="fixed w-full z-50 top-0 backdrop-blur-md bg-deep-space/70 border-b border-white/5 py-4">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+                <div class="w-10 h-10 rounded-full overflow-hidden border border-white/20">
+                    <img src="Logo.jpg" class="w-full h-full object-cover" alt="Logo">
+                </div>
+                <span class="font-serif text-starlight tracking-widest text-sm hidden md:block uppercase font-bold">MOON PEAK</span>
+            </div>
+            
+            <div class="flex gap-6 md:gap-8 font-serif text-xs md:text-sm tracking-widest text-thrift-paper/80 items-center">
+                <button onclick="navigateTo('home'); scrollToSection('story')" class="hover:text-utah-rust transition">OUR STORY</button>
+                <button onclick="navigateTo('home'); scrollToSection('menu')" class="hover:text-utah-rust transition">MENU</button>
+                <button onclick="navigateTo('home'); scrollToSection('location')" class="hover:text-utah-rust transition">VISIT</button>
+                <button onclick="navigateTo('gallery')" class="text-utah-rust border border-utah-rust/30 px-4 py-2 rounded hover:bg-utah-rust hover:text-white transition font-bold">GALLERY</button>
+                <a href="https://www.instagram.com/moonpeakcoffee" target="_blank" class="text-white hover:text-utah-rust transition text-xl">
+                    <i class="fa-brands fa-instagram"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div id="home" class="page-content page-active">
+        <header class="h-screen flex items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-deep-space/50 to-deep-space z-0"></div>
+            <div class="text-center z-10 px-4 reveal active">
+                <div class="moon-logo-container mb-8 animate-float animate-lunar-pulse">
+                    <img src="Logo.jpg" alt="Moon Peak Logo">
+                </div>
+                <h1 class="font-serif text-5xl md:text-8xl text-starlight mb-2 tracking-tighter" style="text-shadow: 0 0 30px rgba(253, 246, 227, 0.3);">Moon Peak</h1>
+                <h2 class="font-hand text-4xl md:text-5xl text-utah-rust tracking-widest mb-10 uppercase">Coffeehouse</h2>
+                <button onclick="scrollToSection('menu')" class="inline-block bg-starlight text-deep-space px-10 py-4 rounded-sm font-serif font-bold tracking-widest hover:bg-utah-rust hover:text-white transition duration-500 shadow-2xl">VIEW THE MENU</button>
+            </div>
+        </header>
+
+        <section id="story" class="py-24 relative">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    <div class="reveal">
+                        <span class="font-hand text-4xl text-utah-rust block mb-2">Est. 2025</span>
+                        <h2 class="font-serif text-4xl md:text-5xl text-starlight mb-8 leading-tight">From the Ashes of <br> Rugged Grounds</h2>
+                        <p class="text-thrift-paper/80 mb-6 leading-relaxed italic">"We carried over the mirrors, the books, and that old stage fragment. This is Joaquin’s new heartbeat."</p>
+                        
+                        <div class="flex gap-4 mt-8">
+                            <div class="bg-white/5 p-4 rounded-lg text-center w-1/3 border border-white/10">
+                                <i class="fa-solid fa-music text-utah-rust mb-2"></i>
+                                <p class="text-[10px] font-bold tracking-widest">VINYL</p>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-lg text-center w-1/3 border border-white/10">
+                                <i class="fa-solid fa-book text-utah-rust mb-2"></i>
+                                <p class="text-[10px] font-bold tracking-widest">BOOKS</p>
+                            </div>
+                            <div class="bg-white/5 p-4 rounded-lg text-center w-1/3 border border-white/10">
+                                <i class="fa-solid fa-mug-hot text-utah-rust mb-2"></i>
+                                <p class="text-[10px] font-bold tracking-widest">BREWS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative h-[400px] w-full reveal flex justify-center items-center">
+                        <div class="polaroid absolute top-0 left-4 md:left-10 w-64 z-10 rotate-[-6deg]">
+                            <img src="Photo1.jpg" class="w-full h-56 object-cover grayscale" alt="Interior">
+                            <div class="text-deep-space font-hand text-2xl text-center mt-2 font-bold">Thrift Vibes</div>
+                        </div>
+                        <div class="polaroid absolute top-10 right-4 md:right-10 w-64 z-20 rotate-[3deg]">
+                            <img src="Photo2.jpg" class="w-full h-56 object-cover grayscale" alt="Brews">
+                            <div class="text-deep-space font-hand text-2xl text-center mt-2 font-bold">Handcrafted</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="menu" class="py-24 bg-[#141419] border-y border-white/5">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="font-hand text-7xl text-utah-rust mb-4 reveal">Hand-Drawn Favorites</h2>
+                <p class="font-serif italic text-gray-400 mb-16 reveal">Featuring Incidental & Shooke Coffee Roasters</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+                    <div class="menu-card p-8 rounded-sm reveal text-left">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-2xl text-starlight">Muddled Fig Latte</h3>
+                            <span class="font-hand text-2xl text-utah-rust">$5.50</span>
+                        </div>
+                        <p class="text-sm text-gray-500 font-light italic">House-made fig syrup, double shot espresso, oat milk.</p>
+                    </div>
+                    <div class="menu-card p-8 rounded-sm reveal text-left">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-2xl text-starlight">Roasted Hazelnut</h3>
+                            <span class="font-hand text-2xl text-utah-rust">$5.25</span>
+                        </div>
+                        <p class="text-sm text-gray-500 font-light italic">Hazelnuts roasted in-house, brown sugar reduction.</p>
+                    </div>
+                    <div class="menu-card p-8 rounded-sm reveal text-left">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-2xl text-starlight">Sadie's Garden Toast</h3>
+                            <span class="font-hand text-2xl text-utah-rust">$8.00</span>
+                        </div>
+                        <p class="text-sm text-gray-500 font-light italic">Sourdough, seasonal produce from Crowley’s garden.</p>
+                    </div>
+                    <div class="menu-card p-8 rounded-sm reveal text-left">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-2xl text-starlight">Cardamom Cloud</h3>
+                            <span class="font-hand text-2xl text-utah-rust">$5.75</span>
+                        </div>
+                        <p class="text-sm text-gray-500 font-light italic">White mocha with toasted cardamom and a salted cream top.</p>
+                    </div>
+                    <div class="menu-card p-8 rounded-sm reveal text-left">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-2xl text-starlight">Sun-Drenched Matcha</h3>
+                            <span class="font-hand text-2xl text-utah-rust">$6.00</span>
+                        </div>
+                        <p class="text-sm text-gray-500 font-light italic">Ceremonial grade matcha whisked with local honey and ginger.</p>
+                    </div>
+                    <div class="menu-card p-8 rounded-sm reveal text-left">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-2xl text-starlight">Lavender Lemonade</h3>
+                            <span class="font-hand text-2xl text-utah-rust">$4.50</span>
+                        </div>
+                        <p class="text-sm text-gray-500 font-light italic">Fresh squeezed lemons with dried lavender from our window boxes.</p>
+                    </div>
+                </div>
+
+                <div class="reveal py-12 px-6 border border-utah-rust/30 bg-white/5 rounded-lg max-w-2xl mx-auto">
+                    <h3 class="font-serif text-3xl text-starlight mb-4">The Full Script</h3>
+                    <p class="text-gray-400 mb-8 font-light italic text-sm">View our full selection of rotating soups, bakes, and brews.</p>
+                    <a href="Menu.pdf" target="_blank" class="inline-flex items-center gap-3 border border-starlight text-starlight px-8 py-3 hover:bg-starlight hover:text-deep-space transition font-bold tracking-widest text-xs uppercase">Download PDF Menu</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="gallery" class="page-content min-h-screen pt-32 pb-24">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="font-hand text-8xl text-starlight mb-4">The Collective</h2>
+            <p class="font-serif italic text-utah-rust mb-16">Moments from the Moon Peak sanctuary</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                <div class="photo-frame"><img src="Photo1.jpg" class="w-full h-96 object-cover" alt="1"></div>
+                <div class="photo-frame"><img src="Photo2.jpg" class="w-full h-96 object-cover" alt="2"></div>
+                <div class="photo-frame"><img src="Photo3.jpg" class="w-full h-96 object-cover" alt="3"></div>
+                <div class="photo-frame"><img src="Photo4.jpg" class="w-full h-96 object-cover" alt="4"></div>
+            </div>
+            <div class="mt-20">
+                <button onclick="navigateTo('home')" class="border border-starlight text-starlight px-10 py-4 font-serif hover:bg-starlight hover:text-deep-space transition tracking-widest uppercase text-sm">Return Home</button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="location" class="bg-black py-24 border-t border-white/5">
+        <div class="container mx-auto px-6 text-center">
+            <div class="mb-12 reveal">
+                <i class="fa-solid fa-mountain text-4xl text-white/20 mb-4"></i>
+                <h2 class="font-serif text-3xl text-starlight">Find Us in Joaquin</h2>
+                <div class="w-12 h-1 bg-utah-rust mx-auto mt-4 rounded-full"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-5xl mx-auto text-center md:text-left">
+                <div class="reveal">
+                    <h3 class="font-hand text-4xl text-utah-rust mb-4">Location</h3>
+                    <p class="text-gray-400">50 E 500 N #105<br>Provo, Utah</p>
+                </div>
+                <div class="reveal" style="transition-delay: 100ms;">
+                    <h3 class="font-hand text-4xl text-utah-rust mb-4">Hours</h3>
+                    <p class="text-gray-400">Mon - Sat: 7am - 9pm</p>
+                    <p class="text-gray-400">Sunday: Closed</p>
+                </div>
+                <div class="reveal" style="transition-delay: 200ms;">
+                    <h3 class="font-hand text-4xl text-utah-rust mb-4">Talk To Us</h3>
+                    <p class="text-starlight font-bold text-xl mb-4">(801) 234-9170</p>
+                </div>
+            </div>
+            <div class="mt-24 pt-8 border-t border-white/5 text-gray-600 text-[10px] tracking-[0.3em] font-serif uppercase">
+                <p>© 2026 Moon Peak Coffeehouse • Built with Stardust</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('page-active'));
+            document.getElementById(pageId).classList.add('page-active');
+            window.scrollTo({top: 0, behavior: 'instant'});
+            setTimeout(reveal, 100);
+        }
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({behavior: 'smooth'});
+        }
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        window.onload = reveal;
+    </script>
+</body>
+</html>
